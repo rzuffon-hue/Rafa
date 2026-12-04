@@ -1,0 +1,120 @@
+{
+  "entities": {
+    "DailyRecord": {
+      "title": "DailyRecord",
+      "description": "A player's daily best run record for a specific stage, saved at most once per calendar day per stage to the shared leaderboard.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Authentication UID of the player who owns this record."
+        },
+        "playerName": {
+          "type": "string",
+          "description": "In-game display nickname (1-24 characters)."
+        },
+        "dateKey": {
+          "type": "string",
+          "description": "Calendar day key in YYYY-MM-DD format enforcing once-per-day snapshots."
+        },
+        "stage": {
+          "type": "integer",
+          "description": "Stage number from 1 to 10, or 11 for Endless Waves (Nieskończone Fale) base defense."
+        },
+        "score": {
+          "type": "integer",
+          "description": "Best score achieved on this stage for the given day."
+        },
+        "defeatedCount": {
+          "type": "integer",
+          "description": "Enemies defeated (stages 1-6 & 11 Endless Waves) or rings collected (stages 7-9)."
+        },
+        "wave": {
+          "type": "integer",
+          "description": "Highest wave or chase sector reached (1-5 for story stages, 1-999 for Endless Waves stage 11)."
+        },
+        "survivalSeconds": {
+          "type": "integer",
+          "description": "Longest survival duration in seconds (0-86400), primarily used for Endless Waves base defense."
+        },
+        "victory": {
+          "type": "boolean",
+          "description": "Whether the stage was completed."
+        },
+        "maxMultikill": {
+          "type": "integer",
+          "description": "Highest multikill or chase combo achieved."
+        },
+        "puzzlesOwned": {
+          "type": "integer",
+          "description": "Total puzzle pieces owned by the player (0-500)."
+        },
+        "careerKills": {
+          "type": "integer",
+          "description": "Cumulative total enemies defeated across all stages and repeated runs (0-10000000)."
+        },
+        "fishSpecies": {
+          "type": "string",
+          "description": "Comic fish species ID (guardian, carp, catfish, dolphin)."
+        },
+        "fishColor": {
+          "type": "string",
+          "description": "Comic fish palette ID."
+        },
+        "fishPattern": {
+          "type": "string",
+          "description": "Comic fish pattern ID."
+        },
+        "fishOutfit": {
+          "type": "string",
+          "description": "Comic fish outfit ID."
+        },
+        "fishHat": {
+          "type": "string",
+          "description": "Comic fish hat ID."
+        },
+        "isPublic": {
+          "type": "boolean",
+          "description": "Always true so the record can be queried on the shared public leaderboard."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the daily record was first created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the daily record was last updated."
+        }
+      },
+      "required": [
+        "uid",
+        "playerName",
+        "dateKey",
+        "stage",
+        "score",
+        "defeatedCount",
+        "wave",
+        "victory",
+        "maxMultikill",
+        "fishSpecies",
+        "fishColor",
+        "fishPattern",
+        "fishOutfit",
+        "fishHat",
+        "isPublic",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/daily_records/{recordId}": {
+      "schema": {
+        "$ref": "#/entities/DailyRecord"
+      },
+      "description": "Shared daily leaderboard records. Deterministic document ID {uid}_{YYYY-MM-DD}_s{stage} ensures each player saves at most one record per stage per day."
+    }
+  }
+}

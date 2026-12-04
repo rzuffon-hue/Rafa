@@ -1,0 +1,316 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-display: 'Fredoka', system-ui, sans-serif;
+    --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    overscroll-behavior: none;
+    font-family: var(--font-body);
+    background-color: #06355a;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+  }
+}
+
+.safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.safe-x {
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* =====================================================================
+   DISNEY PIXAR 2026 CINEMATIC UNDERWATER DESIGN SYSTEM
+   Soft volumetric glass, warm subsurface glow, specular rims, zero harsh
+   black comic outlines or halftone dots across the entire application.
+   ===================================================================== */
+
+/* Soften legacy heavy black ink borders globally into translucent ocean glass rims */
+[class*="border-[#020617]"] {
+  border-color: rgba(12, 42, 74, 0.24) !important;
+}
+
+.comic-panel {
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  box-shadow:
+    0 22px 48px -14px rgba(2, 16, 38, 0.72),
+    0 6px 18px -6px rgba(3, 28, 58, 0.45),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.36),
+    inset 0 -1px 0 rgba(4, 24, 52, 0.28);
+}
+
+.comic-panel-sm {
+  border: 1.5px solid rgba(255, 255, 255, 0.36);
+  box-shadow:
+    0 10px 22px -8px rgba(2, 18, 42, 0.5),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -2px 4px rgba(6, 28, 56, 0.16);
+}
+
+.comic-caption {
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  box-shadow:
+    0 6px 14px -4px rgba(2, 18, 42, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  transform: none;
+}
+
+.comic-btn {
+  border: 1.5px solid rgba(255, 255, 255, 0.42);
+  box-shadow:
+    0 10px 22px -8px rgba(2, 18, 42, 0.52),
+    0 3px 8px -2px rgba(4, 28, 56, 0.32),
+    inset 0 2px 0 rgba(255, 255, 255, 0.58),
+    inset 0 -3px 6px rgba(8, 28, 58, 0.2);
+  transition:
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 180ms ease;
+}
+
+.comic-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.05);
+  box-shadow:
+    0 16px 30px -10px rgba(2, 22, 48, 0.62),
+    0 0 18px rgba(125, 211, 252, 0.32),
+    inset 0 2px 0 rgba(255, 255, 255, 0.72),
+    inset 0 -3px 6px rgba(8, 28, 58, 0.18);
+}
+
+.comic-btn:active:not(:disabled) {
+  transform: translateY(1px) scale(0.985);
+  box-shadow:
+    0 4px 10px -4px rgba(2, 18, 42, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    inset 0 -1px 3px rgba(8, 28, 58, 0.22);
+}
+
+/* Replace halftone dots with soft Pixar volumetric underwater caustic light sheen */
+.comic-halftone {
+  background-image:
+    radial-gradient(ellipse at 25% 0%, rgba(186, 230, 253, 0.22) 0%, transparent 55%),
+    radial-gradient(ellipse at 82% 10%, rgba(254, 240, 138, 0.14) 0%, transparent 48%);
+  background-size: 100% 100%;
+}
+
+.comic-halftone-light {
+  background-image:
+    radial-gradient(ellipse at 18% -10%, rgba(125, 211, 252, 0.26) 0%, transparent 52%),
+    radial-gradient(ellipse at 85% 5%, rgba(253, 224, 71, 0.16) 0%, transparent 45%),
+    radial-gradient(ellipse at 50% 110%, rgba(14, 165, 233, 0.2) 0%, transparent 55%);
+  background-size: 100% 100%;
+}
+
+/* Sculpted Pixar 2026 3D Feature-Film Title Shadow & Warm Specular Depth */
+.comic-title-ink {
+  text-shadow:
+    0 2px 0 rgba(7, 36, 68, 0.65),
+    0 6px 18px rgba(2, 16, 38, 0.62),
+    0 0 26px rgba(254, 240, 138, 0.26);
+}
+
+.comic-hazard {
+  background-image: linear-gradient(
+    90deg,
+    rgba(251, 146, 60, 0.92),
+    rgba(250, 204, 21, 0.92),
+    rgba(244, 63, 94, 0.92)
+  );
+}
+
+.comic-speed-bg {
+  background-image: linear-gradient(
+    125deg,
+    rgba(186, 230, 253, 0.08) 0%,
+    rgba(56, 189, 248, 0.03) 50%,
+    rgba(254, 240, 138, 0.07) 100%
+  );
+}
+
+/* Pearlescent Sunlit Ocean Glass Card (replaces cream comic speech bubble) */
+.comic-speech {
+  position: relative;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.94) 0%,
+    rgba(240, 249, 255, 0.91) 100%
+  );
+  color: #0c223a;
+  border: 1.5px solid rgba(255, 255, 255, 0.72);
+  box-shadow:
+    0 16px 34px -12px rgba(2, 20, 46, 0.45),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -2px 6px rgba(14, 116, 144, 0.08);
+  backdrop-filter: blur(14px);
+}
+
+/* Warm Golden Sun-Pearl Accent Card */
+.comic-speech-yellow {
+  position: relative;
+  background: linear-gradient(
+    180deg,
+    rgba(254, 249, 195, 0.96) 0%,
+    rgba(253, 230, 138, 0.93) 100%
+  );
+  color: #1e293b;
+  border: 1.5px solid rgba(255, 251, 235, 0.8);
+  box-shadow:
+    0 16px 34px -12px rgba(120, 53, 15, 0.38),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -2px 6px rgba(217, 119, 6, 0.14);
+  backdrop-filter: blur(14px);
+}
+
+/* Deep Luminous Pixar 2026 Ocean Atmosphere Backdrop */
+.comic-joy-bg {
+  background:
+    radial-gradient(circle at 22% 8%, rgba(56, 189, 248, 0.55) 0%, transparent 44%),
+    radial-gradient(circle at 82% 14%, rgba(45, 212, 191, 0.34) 0%, transparent 40%),
+    radial-gradient(circle at 50% 95%, rgba(2, 132, 199, 0.38) 0%, transparent 50%),
+    linear-gradient(175deg, #0b5a8a 0%, #073d66 44%, #042542 100%);
+}
+
+/* Translucent Cinematic Pixar Frosted Sapphire Top & Bottom HUD Bars */
+.comic-bar-joy {
+  background: linear-gradient(
+    180deg,
+    rgba(9, 62, 102, 0.92) 0%,
+    rgba(5, 39, 68, 0.95) 100%
+  );
+  box-shadow:
+    0 8px 24px -6px rgba(2, 12, 28, 0.55),
+    inset 0 1px 0 rgba(186, 230, 253, 0.25);
+  backdrop-filter: blur(16px);
+}
+
+/* Smooth 3D Cinema Callout Text */
+.comic-callout-text {
+  -webkit-text-stroke: 1.5px rgba(6, 28, 54, 0.72);
+  paint-order: stroke fill;
+  text-shadow:
+    0 6px 20px rgba(2, 16, 38, 0.75),
+    0 0 28px rgba(254, 240, 138, 0.55);
+}
+
+.comic-callout-text-sm {
+  -webkit-text-stroke: 1px rgba(6, 28, 54, 0.65);
+  paint-order: stroke fill;
+  text-shadow: 0 3px 10px rgba(2, 16, 38, 0.65);
+}
+
+@keyframes comic-pop-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.92) translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes comic-spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes comic-burst-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.045);
+  }
+}
+
+@keyframes comic-ring-shake {
+  0%,
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+  25% {
+    transform: rotate(-5deg) scale(1.04);
+  }
+  50% {
+    transform: rotate(5deg) scale(1.06);
+  }
+  75% {
+    transform: rotate(-4deg) scale(1.03);
+  }
+}
+
+@keyframes comic-float-happy {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.animate-comic-pop {
+  animation: comic-pop-in 300ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-comic-spin {
+  animation: comic-spin-slow 26s linear infinite;
+}
+
+.animate-comic-burst {
+  animation: comic-burst-pulse 2.2s ease-in-out infinite;
+}
+
+.animate-comic-ring {
+  animation: comic-ring-shake 1.1s ease-in-out infinite;
+}
+
+.animate-comic-float {
+  animation: comic-float-happy 3.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

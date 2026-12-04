@@ -1,0 +1,8 @@
+{
+  "name": "Remix Coral Guardian",
+  "description": "Defend your coral fortress from sea invaders using powerful projectiles and strategic upgrades in this vibrant underwater action game.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

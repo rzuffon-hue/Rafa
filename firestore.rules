@@ -1,0 +1,222 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: default deny everything unless explicitly matched below
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string &&
+        id.size() >= 1 &&
+        id.size() <= 128 &&
+        id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidFishSpecies(v) {
+      return v is string && v in ['guardian', 'carp', 'catfish', 'dolphin'];
+    }
+
+    function isValidFishColor(v) {
+      return v is string && v in [
+        'coral',
+        'aqua',
+        'royal',
+        'sakura',
+        'emerald',
+        'obsidian',
+        'dory',
+        'clownfish',
+        'golden',
+        'prism'
+      ];
+    }
+
+    function isValidFishPattern(v) {
+      return v is string && v in ['stripes', 'spots', 'gradient', 'scales'];
+    }
+
+    function isValidFishOutfit(v) {
+      return v is string && v in ['none', 'cape', 'armor', 'tuxedo', 'diver', 'royal_robe'];
+    }
+
+    function isValidFishHat(v) {
+      return v is string && v in [
+        'none',
+        'crown',
+        'pirate',
+        'helmet',
+        'shades',
+        'halo',
+        'trident_crown'
+      ];
+    }
+
+    function hasValidDailyRecordFields(data) {
+      return data.keys().hasAll([
+        'uid',
+        'playerName',
+        'dateKey',
+        'stage',
+        'score',
+        'defeatedCount',
+        'wave',
+        'victory',
+        'maxMultikill',
+        'fishSpecies',
+        'fishColor',
+        'fishPattern',
+        'fishOutfit',
+        'fishHat',
+        'isPublic',
+        'createdAt',
+        'updatedAt'
+      ]) && data.keys().hasOnly([
+        'uid',
+        'playerName',
+        'dateKey',
+        'stage',
+        'score',
+        'defeatedCount',
+        'wave',
+        'survivalSeconds',
+        'victory',
+        'maxMultikill',
+        'puzzlesOwned',
+        'careerKills',
+        'fishSpecies',
+        'fishColor',
+        'fishPattern',
+        'fishOutfit',
+        'fishHat',
+        'isPublic',
+        'createdAt',
+        'updatedAt'
+      ]);
+    }
+
+    function isValidDailyRecord(data) {
+      return hasValidDailyRecordFields(data) &&
+        data.uid is string &&
+        data.uid.size() >= 1 &&
+        data.uid.size() <= 128 &&
+        data.uid == request.auth.uid &&
+        data.playerName is string &&
+        data.playerName.size() >= 1 &&
+        data.playerName.size() <= 24 &&
+        data.dateKey is string &&
+        data.dateKey.size() == 10 &&
+        data.dateKey.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+        data.stage is int &&
+        data.stage >= 1 &&
+        data.stage <= 11 &&
+        data.score is int &&
+        data.score >= 0 &&
+        data.score <= 10000000 &&
+        data.defeatedCount is int &&
+        data.defeatedCount >= 0 &&
+        data.defeatedCount <= 1000000 &&
+        data.wave is int &&
+        data.wave >= 1 &&
+        ((data.stage <= 10 && data.wave <= 5) || (data.stage == 11 && data.wave <= 999)) &&
+        (!('survivalSeconds' in data) || (data.survivalSeconds is int && data.survivalSeconds >= 0 && data.survivalSeconds <= 86400)) &&
+        data.victory is bool &&
+        data.maxMultikill is int &&
+        data.maxMultikill >= 0 &&
+        data.maxMultikill <= 1000 &&
+        (!('puzzlesOwned' in data) || (data.puzzlesOwned is int && data.puzzlesOwned >= 0 && data.puzzlesOwned <= 500)) &&
+        (!('careerKills' in data) || (data.careerKills is int && data.careerKills >= 0 && data.careerKills <= 10000000)) &&
+        isValidFishSpecies(data.fishSpecies) &&
+        isValidFishColor(data.fishColor) &&
+        isValidFishPattern(data.fishPattern) &&
+        isValidFishOutfit(data.fishOutfit) &&
+        isValidFishHat(data.fishHat) &&
+        data.isPublic is bool &&
+        data.isPublic == true &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function matchesDailyRecordId(recordId, data) {
+      return recordId == request.auth.uid + '_' + data.dateKey + '_s' + string(data.stage);
+    }
+
+    function isRecordUpdateAction() {
+      return existing().uid == request.auth.uid &&
+        incoming().uid == existing().uid &&
+        incoming().dateKey == existing().dateKey &&
+        incoming().stage == existing().stage &&
+        incoming().isPublic == existing().isPublic &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time;
+    }
+
+    // ===============================================================
+    // Shared Daily Leaderboard Records
+    // ===============================================================
+    match /daily_records/{recordId} {
+      // Allow public reads of existing public records AND allow a signed-in player
+      // to check (getDoc) their own deterministic daily record ID before first creation
+      allow get: if isValidId(recordId) && (
+        (resource != null && resource.data.isPublic == true) ||
+        (resource == null && isSignedIn() && recordId.split('_')[0] == request.auth.uid)
+      );
+
+      allow list: if resource.data.isPublic == true;
+
+      allow create: if isVerified() &&
+        isValidId(recordId) &&
+        isValidDailyRecord(incoming()) &&
+        matchesDailyRecordId(recordId, incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerified() &&
+        isValidId(recordId) &&
+        isValidDailyRecord(incoming()) &&
+        matchesDailyRecordId(recordId, incoming()) &&
+        isRecordUpdateAction() &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'playerName',
+          'score',
+          'defeatedCount',
+          'wave',
+          'survivalSeconds',
+          'victory',
+          'maxMultikill',
+          'puzzlesOwned',
+          'careerKills',
+          'fishSpecies',
+          'fishColor',
+          'fishPattern',
+          'fishOutfit',
+          'fishHat',
+          'updatedAt'
+        ]);
+
+      allow delete: if isVerified() &&
+        isValidId(recordId) &&
+        existing().uid == request.auth.uid;
+    }
+  }
+}
